@@ -1,0 +1,11 @@
+# Verkliga loggar och känslig information ska inte laddas upp.
+*.log
+.env
+.env.*
+*.key
+*.pem
+secrets/
+output/
+reports/
+.tmp/
+.DS_Store
