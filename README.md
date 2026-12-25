@@ -103,3 +103,7 @@ Komplettera gärna med `shellcheck ssh-loggvakt.sh` när ShellCheck är installe
 
 Utveckla förbättringar i separata branches och dokumentera Issues, testresultat,
 AI-stöd och en mänsklig granskning i varje Pull Request innan merge.
+
+## Licens
+
+SSH LoggVakt är tillgängligt under [MIT-licensen](LICENSE).
