@@ -19,7 +19,7 @@ flowchart TD
   D -->|Nej| C
   D -->|Ja| E[Läs loggrader]
   E --> F[Räkna misslyckade SSH-försök per IP]
-  F --> G{Antal över gränsvärdet?}
+  F --> G{Når någon IP-adress varningsgränsen?}
   G -->|Ja| H[Visa varning och exit 1]
   G -->|Nej| I[Visa normal status och exit 0]
 ```
@@ -82,21 +82,36 @@ Rader med ogiltig adress räknas inte, men antalet visas som
 (t.ex. `::ffff:192.0.2.1`) stöds ännu inte. Vissa loggformat och andra
 autentiseringsfel stöds ännu inte. Ingen tidsbaserad korrelation görs i version 0.1.0.
 
-## Skärmdump / demonstration
+## Exempel på en körning i Kali Linux
 
-Efter körning i Kali: ta en skärmdump som `docs/demo.png`, och lägg till:
+I den [fiktiva testloggen](testdata/auth-example.txt) finns fem misslyckade
+inloggningsförsök från tre IP-adresser. Adressen `192.0.2.10` står för tre
+försök och når därmed varningsgränsen. De andra två adresserna har ett
+försök var.
 
-`![Demonstration i Kali Linux](docs/demo.png)`
-
-Den läggs till när en faktisk testkörning är dokumenterad; ingen bild är
-påhittad i detta startpaket.
+![SSH LoggVakt visar en varning för 192.0.2.10 vid gränsen tre försök](docs/demo.png)
 
 ## Testning
 
 ```bash
 bash -n ssh-loggvakt.sh
+bash -n tests/test_ssh_loggvakt.sh
 bash tests/test_ssh_loggvakt.sh
 ```
+
+De två första kommandona kontrollerar syntaxen i skriptet och testfilen.
+Det tredje kör testerna med fiktiva loggar.
+
+<details>
+<summary>Visa testresultat och ett exempel på felhantering i Kali Linux</summary>
+
+Alla 16 tester gick igenom. Längst ner i bilden visas en manuell kontroll
+med `--file --help`. Eftersom sökvägen efter `--file` saknas ger skriptet
+ett felmeddelande och exitkod `2`.
+
+![Terminalen visar 16 godkända tester och exitkod 2 när --file saknar sökväg](docs/tester.png)
+
+</details>
 
 Komplettera gärna med `shellcheck ssh-loggvakt.sh` när ShellCheck är installerat.
 
