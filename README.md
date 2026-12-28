@@ -60,6 +60,10 @@ exporterad textlogg eller testfilen. Undvik att samla eller publicera andra pers
 | `--help` | Visa instruktioner |
 | `--version` | Visa version |
 
+Ange ett värde direkt efter `--file` och `--threshold`. Om nästa argument
+börjar med `--` får du ett felmeddelande och exitkod 2. För en fil vars namn
+börjar med `--` kan du ange en sökväg som `./--exempel.log`.
+
 ## Felhantering och exit-koder
 
 | Kod | Betydelse |
