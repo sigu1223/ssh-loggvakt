@@ -53,7 +53,7 @@ while (($# > 0)); do
       exit 0
       ;;
     --file)
-      if (($# < 2)) || [[ -z "$2" ]]; then
+      if (($# < 2)) || [[ -z "$2" || "$2" == --* ]]; then
         error '--file kräver en sökväg.'
         exit 2
       fi
@@ -61,7 +61,7 @@ while (($# > 0)); do
       shift 2
       ;;
     --threshold)
-      if (($# < 2)) || [[ -z "$2" ]]; then
+      if (($# < 2)) || [[ -z "$2" || "$2" == --* ]]; then
         error '--threshold kräver ett heltal mellan 1 och 999.'
         exit 2
       fi

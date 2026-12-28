@@ -17,6 +17,21 @@ assert_exit() {
   printf 'PASS: exit %s – %s\n' "$expected" "$*"
 }
 
+# En flagga direkt efter --file eller --threshold är inget värde.
+assert_missing_value() {
+  local flag="$1" message code=0
+  message="$(bash "$script" "$@" 2>&1 >/dev/null)" || code=$?
+  if [[ "$code" != 2 || "$message" != "Fel: $flag kräver "* ]]; then
+    printf 'FAIL: väntade argumentfel för %s, fick exit %s och "%s"\n' "$flag" "$code" "$message" >&2
+    exit 1
+  fi
+  printf 'PASS: saknat värde för %s före %s\n' "$flag" "$2"
+}
+
+assert_missing_value --file --help
+assert_missing_value --file --threshold 3
+assert_missing_value --threshold --file "$sample"
+
 assert_exit 0 bash "$script" --help
 assert_exit 0 bash "$script" --version
 assert_exit 1 bash "$script" --file "$sample" --threshold 3
