@@ -1,0 +1,10 @@
+Dec 20 13:00:00 kali sshd[2001]: Failed password for root from 999.999.999.999 port 40001 ssh2
+Dec 20 13:00:01 kali sshd[2002]: Failed password for root from 999.999.999.999 port 40002 ssh2
+Dec 20 13:00:02 kali sshd[2003]: Failed password for root from 999.999.999.999 port 40003 ssh2
+Dec 20 13:00:03 kali sshd[2004]: Failed password for root from deadbeef port 40004 ssh2
+Dec 20 13:00:04 kali sshd[2005]: Failed password for root from ... port 40005 ssh2
+Dec 20 13:00:05 kali sshd[2006]: Failed publickey for root from 1:2:3 port 40006 ssh2
+Dec 20 13:00:06 kali sshd[2007]: Failed password for root from 1:2:3:4:5:6:7:8:9 port 40007 ssh2
+Dec 20 13:00:07 kali sshd[2008]: Failed password for root from 2001:db8::1::2 port 40008 ssh2
+Dec 20 13:00:08 kali sshd[2009]: Failed password for admin from 203.0.113.5 port 40009 ssh2
+Dec 20 13:00:09 kali sshd[2010]: Failed publickey for admin from 2001:db8::1 port 40010 ssh2

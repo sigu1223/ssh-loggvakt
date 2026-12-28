@@ -105,16 +105,57 @@ if [[ ! -r "$LOG_FILE" ]]; then
   exit 3
 fi
 
+# Kontrollera att en sträng är en giltig IPv4- eller IPv6-adress (ren Bash).
+is_valid_ip() {
+  local ip="$1"
+
+  if [[ "$ip" =~ ^([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})$ ]]; then
+    local octets=("${BASH_REMATCH[@]:1:4}") octet
+    for octet in "${octets[@]}"; do
+      ((10#$octet <= 255)) || return 1
+    done
+    return 0
+  fi
+
+  # IPv6: bara hex och kolon, högst 39 tecken, max en "::", grupper om 1–4 hex.
+  [[ "$ip" =~ ^[0-9a-fA-F:]{2,39}$ ]] || return 1
+  [[ "$ip" == *:::* ]] && return 1
+  [[ "$ip" == :[!:]* || "$ip" == *[!:]: ]] && return 1
+  local compressed=0
+  if [[ "$ip" == *::* ]]; then
+    compressed=1
+    [[ "${ip/::/}" == *::* ]] && return 1
+  fi
+  local groups=() group count=0
+  IFS=':' read -r -a groups <<< "$ip"
+  for group in "${groups[@]}"; do
+    [[ -z "$group" ]] && continue
+    [[ "$group" =~ ^[0-9a-fA-F]{1,4}$ ]] || return 1
+    count=$((count + 1))
+  done
+  if ((compressed)); then
+    ((count <= 7)) || return 1
+  else
+    ((count == 8)) || return 1
+  fi
+  return 0
+}
+
 declare -A failures=()
 total_failures=0
+ignored_invalid=0
 
 # Matcha vanliga sshd-rader: "Failed password ... from IP port NUMMER".
-# IP fångas som en begränsad sträng med tecken som finns i IPv4/IPv6-adresser.
+# Kandidaten fångas brett och valideras sedan strikt med is_valid_ip.
 while IFS= read -r line || [[ -n "$line" ]]; do
   [[ "$line" == *sshd* ]] || continue
 
   if [[ "$line" =~ Failed[[:space:]]+(password|publickey).*from[[:space:]]+([0-9a-fA-F:.]+)[[:space:]]+port[[:space:]]+[0-9]+ ]]; then
     ip="${BASH_REMATCH[2]}"
+    if ! is_valid_ip "$ip"; then
+      ignored_invalid=$((ignored_invalid + 1))
+      continue
+    fi
     failures["$ip"]=$(( ${failures["$ip"]:-0} + 1 ))
     total_failures=$((total_failures + 1))
   fi
@@ -124,7 +165,11 @@ printf '=== SSH LoggVakt %s ===\n' "$VERSION"
 printf 'Loggfil: %s\n' "$LOG_FILE"
 printf 'Varningsgräns: %s misslyckade försök per IP\n' "$THRESHOLD"
 printf 'Totalt antal misslyckade inloggningar: %s\n' "$total_failures"
-printf 'Antal unika IP-adresser: %s\n\n' "${#failures[@]}"
+printf 'Antal unika IP-adresser: %s\n' "${#failures[@]}"
+if ((ignored_invalid > 0)); then
+  printf 'Ignorerade rader med ogiltig IP-adress: %s\n' "$ignored_invalid"
+fi
+printf '\n'
 
 if ((${#failures[@]} == 0)); then
   printf 'Inga matchande SSH-inloggningsfel hittades.\n'

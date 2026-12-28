@@ -72,8 +72,11 @@ exporterad textlogg eller testfilen. Undvik att samla eller publicera andra pers
 
 En **varning** innebär inte att en attack är bekräftad. Skriptet räknar främst
 `Failed password` och `Failed publickey`-rader från `sshd` som har `from IP port`.
-IP-formaten tolkas förenklat; vissa loggformat och andra autentiseringsfel
-stöds ännu inte. Ingen tidsbaserad korrelation görs i version 0.1.0.
+IP-adresser valideras: IPv4 (oktetter 0–255) och IPv6 (hex-grupper, max en `::`).
+Rader med ogiltig adress räknas inte, men antalet visas som
+`Ignorerade rader med ogiltig IP-adress` i rapporten. IPv4-mappade IPv6-adresser
+(t.ex. `::ffff:192.0.2.1`) stöds ännu inte. Vissa loggformat och andra
+autentiseringsfel stöds ännu inte. Ingen tidsbaserad korrelation görs i version 0.1.0.
 
 ## Skärmdump / demonstration
 
