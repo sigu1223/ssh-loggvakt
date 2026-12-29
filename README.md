@@ -141,6 +141,12 @@ ett felmeddelande och exitkod `2`.
 
 Komplettera gärna med `shellcheck ssh-loggvakt.sh` när ShellCheck är installerat.
 
+### Felsökning i Kali Linux
+
+Första körningen gav noll träffar. Efter ett nytt inloggningsförsök och
+en ny export av loggen gav samma skript en varning vid samma gräns.
+[Se felsökningen steg för steg med bilder och talstöd](docs/felsokning/README.md).
+
 ## Säkerhet och integritet
 
 - Publicera inte verkliga autentiseringsloggar, personuppgifter eller tokens.
