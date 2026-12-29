@@ -91,6 +91,32 @@ försök var.
 
 ![SSH LoggVakt visar en varning för 192.0.2.10 vid gränsen tre försök](docs/demo.png)
 
+### Så räknas inloggningsförsöken
+
+Av testfilens sju rader räknas fem. Skriptet hoppar över den lyckade
+SSH-inloggningen (`Accepted password`) och raden från `sudo`.
+
+```mermaid
+flowchart TD
+  A{"Finns fler rader?"} -->|Ja| B["Läs nästa loggrad"]
+  A -->|Nej| R["Jämför antalet per IP med gränsen och visa rapporten"]
+  B --> C{"Innehåller raden sshd?"}
+  C -->|Nej| S["Hoppa över raden"]
+  C -->|Ja| D{"Matchar raden ett inloggningsfel?"}
+  D -->|Nej| S
+  D -->|Ja| E["Hämta IP-adressen"]
+  E --> F{"Är adressen giltig?"}
+  F -->|Nej| G["Räkna raden som ogiltig"]
+  F -->|Ja| H["Öka antalet för adressen och totalsumman med ett"]
+  S --> A
+  G --> A
+  H --> A
+```
+
+[Loopen i skriptet](ssh-loggvakt.sh#L148-L162) letar efter `Failed password`
+eller `Failed publickey` med en adress mellan `from` och `port`. Om adressen
+underkänns räknas raden separat under **Ignorerade rader med ogiltig IP-adress**.
+
 ## Testning
 
 ```bash
