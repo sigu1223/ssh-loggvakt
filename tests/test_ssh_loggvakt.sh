@@ -72,4 +72,27 @@ if [[ "$output" == *'Ignorerade rader'* ]]; then
   exit 1
 fi
 printf 'PASS: ingen ignorerad-rad för giltig testdata\n'
+
+# Issue #11: Gränsen 1 gör att en enda felräknad rad skulle ge en varning.
+assert_no_failures() {
+  local description="$1" file="$2" report code=0
+  report="$(bash "$script" --file "$file" --threshold 1 2>&1)" || code=$?
+  if [[ "$code" != 0 ||
+        "$report" != *$'\nTotalt antal misslyckade inloggningar: 0\n'* ||
+        "$report" != *$'\nAntal unika IP-adresser: 0\n'* ||
+        "$report" != *'Inga matchande SSH-inloggningsfel hittades.'* ||
+        "$report" == *'VARNING'* ]]; then
+    printf 'FAIL: %s (exit %s)\n%s\n' "$description" "$code" "$report" >&2
+    exit 1
+  fi
+  printf 'PASS: %s – 0 försök, 0 IP-adresser, ingen varning, exit 0\n' "$description"
+}
+
+zero_log="$(mktemp)" || exit 1
+trap 'rm -f -- "$zero_log"' EXIT
+assert_no_failures 'Tom loggfil' "$zero_log"
+
+printf '%s\n' 'Dec 20 12:00:07 kali sshd[1005]: Accepted password for demo from 192.0.2.10 port 54005 ssh2' > "$zero_log" || exit 1
+assert_no_failures 'Enbart lyckad SSH-inloggning' "$zero_log"
+
 printf 'Alla tester godkända.\n'

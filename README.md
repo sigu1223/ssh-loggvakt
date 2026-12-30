@@ -126,12 +126,16 @@ bash tests/test_ssh_loggvakt.sh
 ```
 
 De två första kommandona kontrollerar syntaxen i skriptet och testfilen.
-Det tredje kör testerna med fiktiva loggar.
+Det tredje kör testerna med fiktiva loggar. Två tester använder varningsgränsen 1
+för att fånga även en enda felräknad rad. Både en tom fil och en fil med enbart
+en lyckad SSH-inloggning ska ge 0 försök, 0 unika IP-adresser och exitkod 0
+utan varning. En saknad fil ska fortfarande ge exitkod 3.
 
 <details>
 <summary>Visa testresultat och ett exempel på felhantering i Kali Linux</summary>
 
-Alla 16 tester gick igenom. Längst ner i bilden visas en manuell kontroll
+Bilden visar en tidigare körning där alla 16 dåvarande tester gick igenom.
+De två testerna ovan tillkom senare. Längst ner i bilden visas en manuell kontroll
 med `--file --help`. Eftersom sökvägen efter `--file` saknas ger skriptet
 ett felmeddelande och exitkod `2`.
 
